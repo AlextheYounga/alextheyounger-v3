@@ -26,3 +26,4 @@ docs/plans
 .production
 bonesdeploy
 !.env.build
+infra/secrets/.env.gpg

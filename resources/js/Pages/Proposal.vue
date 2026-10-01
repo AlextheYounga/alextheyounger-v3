@@ -216,6 +216,11 @@
                                 </button>
                             </div>
                         </div>
+
+                        <div class="mt-8 border-t pt-6">
+                            <p class="text-sm font-medium text-gray-700">Prepared and signed by Alex Younger</p>
+                            <img :src="signatureUrl" alt="Alex Younger signature" class="mt-2 h-48 w-auto" />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -227,6 +232,7 @@
 import { ref, computed, defineProps, onBeforeUnmount } from "vue";
 import { Head, router } from "@inertiajs/vue3";
 import { PrinterIcon } from "@heroicons/vue/24/outline";
+import signatureUrl from "../../images/signature.svg";
 
 document.body.classList.remove("bg-black");
 
