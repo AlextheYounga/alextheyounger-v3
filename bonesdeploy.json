@@ -1,0 +1,64 @@
+{
+  "app": {
+    "project_name": "alextheyounger",
+    "ssh_user": "root",
+    "port": "22",
+    "branch": "master",
+    "releases_keep": 5
+  },
+  "runtime": {
+    "backend": "native",
+    "template": "laravel",
+    "web_root": "public",
+    "node_version": "20.19.2",
+    "permissions": [
+      {
+        "path": "*",
+        "type": "dir",
+        "mode": 750,
+        "recursive": false
+      },
+      {
+        "path": "*",
+        "type": "file",
+        "mode": 640,
+        "recursive": true
+      },
+      {
+        "path": "storage",
+        "type": "dir",
+        "mode": 770,
+        "recursive": true
+      },
+      {
+        "path": "bootstrap/cache",
+        "type": "dir",
+        "mode": 770,
+        "recursive": true
+      },
+      {
+        "path": "database",
+        "type": "dir",
+        "mode": 770,
+        "recursive": false
+      },
+      {
+        "path": "database/database.sqlite",
+        "type": "file",
+        "mode": 660,
+        "recursive": false
+      }
+    ],
+    "compose_wait_timeout": 120,
+    "extra": {
+      "php_version": "8.4"
+    }
+  },
+  "build": {
+    "timeout_seconds": 300
+  },
+  "backup": {
+    "schedule": "0 0 * * *",
+    "retention_days": 30
+  }
+}

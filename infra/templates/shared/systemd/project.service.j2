@@ -1,21 +1,17 @@
 [Unit]
 Description={{ runtime_label }} for {{ project_name }}
-After=network.target apparmor.service
-Requires=apparmor.service
+After=network.target
 PartOf={{ project_name }}.target
 Before={{ project_name }}.target
-
+{% if runtime_condition_path %}ConditionPathExists={{ paths.current }}/{{ runtime_condition_path }}
+{% endif %}
 [Service]
 Type=simple
 User={{ runtime_user }}
 Group={{ runtime_group }}
 WorkingDirectory={{ paths.current }}
-RuntimeDirectory={{ project_name }}/{{ runtime_name }}
-RuntimeDirectoryMode=0750
 EnvironmentFile=-{{ paths.conf_root }}/runtime.env
 ExecStart={{ runtime_exec }}
-
-AppArmorProfile={{ apparmor_profile_name }}
 
 NoNewPrivileges=yes
 PrivateTmp=yes
@@ -31,10 +27,9 @@ PrivateDevices=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
-RestrictAddressFamilies={{ runtime_address_families | default("AF_UNIX") }}
 
 ReadOnlyPaths={{ paths.current }}
-ReadWritePaths={{ paths.runtime_socket_dir }}/{{ runtime_name }} {{ runtime_write_paths }} /var/log/bonesdeploy/{{ project_name }}
+ReadWritePaths={{ runtime_write_paths }}
 
 StandardOutput=journal
 StandardError=journal
