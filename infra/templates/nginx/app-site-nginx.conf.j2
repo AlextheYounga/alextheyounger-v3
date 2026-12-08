@@ -16,43 +16,39 @@ http {
     fastcgi_temp_path {{ paths.runtime_nginx_dir }}/fastcgi;
     uwsgi_temp_path {{ paths.runtime_nginx_dir }}/uwsgi;
     scgi_temp_path {{ paths.runtime_nginx_dir }}/scgi;
-    fastcgi_buffer_size 16k;
-    fastcgi_buffers 8 8k;
-    fastcgi_busy_buffers_size 16k;
-
-    # The SSL-terminating router sets X-Forwarded-Proto; mirror it to PHP-FPM
-    # so url()/asset_url() generate https:// links under SSL.
-    map $http_x_forwarded_proto $fastcgi_https_flag {
-        default "";
-        https  on;
-    }
+    proxy_buffer_size 16k;
+    proxy_buffers 8 8k;
+    proxy_busy_buffers_size 16k;
 
     server {
         listen unix:{{ paths.runtime_nginx_socket }};
         root {{ paths.current_web_root }};
-        index index.php index.html;
 
         location / {
+            error_page 503 /__bonesdeploy_maintenance;
+            if (-f {{ paths.maintenance_flag }}) { return 503; }
             error_page 418 = @bonesdeploy_placeholder;
             if (-f {{ paths.current }}/.bonesdeploy-placeholder) { return 418; }
-            try_files $uri $uri/ /index.php?$query_string;
+            proxy_pass {{ app_proxy_target }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
         }
 
         location @bonesdeploy_placeholder {
+            root {{ paths.current_web_root }};
             try_files /index.html =503;
         }
 
-        location ~ ^/index\.php(/|$) {
-            fastcgi_pass unix:{{ php_fpm_socket_path }};
-            fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-            include /etc/nginx/fastcgi_params;
-            fastcgi_param DOCUMENT_ROOT $realpath_root;
-            fastcgi_param HTTPS $fastcgi_https_flag;
+        location = /__bonesdeploy_maintenance {
             internal;
-        }
-
-        location ~ \.php$ {
-            return 404;
+            root {{ paths.maintenance_dir }};
+            try_files /index.html =503;
+            add_header Retry-After 300 always;
         }
 
         location ^~ /.well-known/acme-challenge/ {
