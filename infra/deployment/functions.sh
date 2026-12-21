@@ -143,7 +143,7 @@ node_resolve_version() {
 node_assert_exact_version() {
 	local version="$1"
 
-	if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+	if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
 		return
 	fi
 
@@ -164,7 +164,7 @@ node_configure_paths() {
 node_is_installed() {
 	local version="$1"
 
-	[ -x "$NODE_BIN" ] && "$NODE_BIN" --version | grep -qx "v$version"
+	[ -x "$NODE_BIN" ] && "$NODE_BIN" --version | grep -Fxq "v$version"
 }
 
 node_corepack_version() {
@@ -200,7 +200,7 @@ node_ensure_corepack() {
 	installed_version="$(corepack --version 2>/dev/null || true)"
 	if [ "$installed_version" != "$target_version" ]; then
 		log "Installing Corepack ${target_version}..."
-		npm install --global --prefix "$NODE_DIR" "corepack@${target_version}"
+		MISE_SKIP_RESHIM=1 npm install --global --prefix "$NODE_DIR" "corepack@${target_version}"
 	fi
 
 	corepack enable --install-directory "$NODE_DIR/bin" 2>/dev/null || true
